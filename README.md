@@ -40,10 +40,6 @@ Also included are the accumulated fixes for progression, constructs, GUI screens
 - GUI and JEI hover behavior is not exhaustively verified; some screens may still have display issues.
 - Dedicated server behavior is not fully verified.
 
-## Reporting bugs
-
-Please include your Minecraft / NeoForge / Legacy Connector / MnA Connector Fix versions, your mod list, and latest.log (plus the crash report if the game crashed). Reports that only say "it crashed" are hard to act on.
-
 ## Download
 
 Get `mnafix-1.21.1-0.15.0.jar` from the [Releases](https://github.com/Ruby11692046/MnA-Connector-Fix/releases) page.
