@@ -1,5 +1,7 @@
 # MnA Connector Fix
 
+> **Note:** This mod was developed by Muse (AI) through vibe coding, directed and verified by a human. Expect rough edges; bug reports are welcome.
+
 MnA Connector Fix is a companion fix mod that lets Mana and Artifice 3.1.11 (Minecraft 1.20.1) run on Minecraft 1.21.1 NeoForge through Legacy Connector 0.5.8. Magichem 0.5.2 is also supported.
 
 ## Requirements
@@ -39,6 +41,10 @@ Also included are the accumulated fixes for progression, constructs, GUI screens
 
 - GUI and JEI hover behavior is not exhaustively verified; some screens may still have display issues.
 - Dedicated server behavior is not fully verified.
+
+## Reporting bugs
+
+Please include your Minecraft / NeoForge / Legacy Connector / MnA Connector Fix versions, your mod list, and latest.log (plus the crash report if the game crashed). Reports that only say "it crashed" are hard to act on.
 
 ## Download
 
