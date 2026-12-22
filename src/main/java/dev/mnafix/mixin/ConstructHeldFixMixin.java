@@ -109,96 +109,99 @@ public abstract class ConstructHeldFixMixin {
                                          MultiBufferSource buffer, VertexConsumer consumer, boolean isReRender,
                                          float partialTick, int packedLight, int packedOverlay,
                                          float r, float g, float b, float a, CallbackInfo ci) {
-        if (bone == null || pose == null || construct == null) return;
-        String name = bone.getName();
-        if (name == null) return;
-        // Per-construct ownership: poses captured for a different
-        // construct must not carry over to this one.
-        Object owner = mnafix$poseOwner == null ? null : mnafix$poseOwner.get();
-        if (owner != construct) {
-            mnafix$clearPoses();
-            mnafix$poseOwner = new java.lang.ref.WeakReference<>((Object) construct);
-        }
-        boolean left = "LEFT_GRAB_POINT".equals(name);
-        boolean right = "RIGHT_GRAB_POINT".equals(name);
-        if (left || right) {
-            ConstructSlot slot = left ? ConstructSlot.LEFT_ARM : ConstructSlot.RIGHT_ARM;
-            boolean wicker = false;
-            try {
-                Object data = ((Object) construct).getClass().getMethod("getConstructData").invoke(construct);
-                Object material = data.getClass().getMethod("getSlotMaterial", ConstructSlot.class).invoke(data, slot);
-                wicker = material == ConstructMaterial.WICKERWOOD;
-            } catch (Exception ignored) {
+        try {
+            if (bone == null || pose == null || construct == null) return;
+            String name = bone.getName();
+            if (name == null) return;
+            // Per-construct ownership: poses captured for a different
+            // construct must not carry over to this one.
+            Object owner = mnafix$poseOwner == null ? null : mnafix$poseOwner.get();
+            if (owner != construct) {
+                mnafix$clearPoses();
+                mnafix$poseOwner = new java.lang.ref.WeakReference<>((Object) construct);
             }
-            double x = (left ? -1.0 : 1.0) * (wicker ? 0.38 : 0.53);
-            double y = wicker ? 0.2 : 0.23;
-            PoseStack copy = mnafix$copyWith(pose, p -> {
-                p.translate(x, y, -0.05);
-                p.scale(0.7f, 0.7f, 0.7f);
-            });
-            if (left) {
-                mnafix$mainPose = new Matrix4f(copy.last().pose());
-                mnafix$mainNormal = new Matrix3f(copy.last().normal());
-            } else {
-                mnafix$offPose = new Matrix4f(copy.last().pose());
-                mnafix$offNormal = new Matrix3f(copy.last().normal());
-            }
-            if (!mnafix$logged) {
-                mnafix$logged = true;
-                Matrix4f m = copy.last().pose();
-                System.out.println("[heldfix5] capture " + name + " wicker=" + wicker
-                    + " m30=" + m.m30() + " m31=" + m.m31() + " m32=" + m.m32()
-                    + " m00=" + m.m00() + " m11=" + m.m11());
-            }
-        } else if ("HAT".equals(name)) {
-            ItemStack hat;
-            try {
-                Object data = ((Object) construct).getClass().getMethod("getConstructData").invoke(construct);
-                hat = (ItemStack) data.getClass().getMethod("getHat").invoke(data);
-            } catch (Exception e) {
-                return;
-            }
-            if (hat == null || hat.isEmpty()) {
-                mnafix$hatPose = null;
-                mnafix$hatNormal = null;
-                return;
-            }
-            PoseStack copy = mnafix$copyWith(pose, p -> {
-                p.translate(0.0f, 1.775f, 0.0f);
-                if (hat.getItem() instanceof BlockItem) {
-                    p.translate(0.0, -0.05, 0.0);
-                    p.scale(0.5f, 0.5f, 0.5f);
-                } else if (hat.getItem() instanceof com.mna.api.entities.construct.ItemConstructPart) {
-                    p.translate(0.0, 0.0, 0.125);
-                    p.scale(0.5f, 0.5f, 0.5f);
-                } else {
-                    p.translate(0.0, -0.125, 0.0);
-                    p.mulPose(Axis.XP.rotationDegrees(90.0f));
-                    p.scale(0.5f, 0.5f, 0.5f);
+            boolean left = "LEFT_GRAB_POINT".equals(name);
+            boolean right = "RIGHT_GRAB_POINT".equals(name);
+            if (left || right) {
+                ConstructSlot slot = left ? ConstructSlot.LEFT_ARM : ConstructSlot.RIGHT_ARM;
+                boolean wicker = false;
+                try {
+                    Object data = ((Object) construct).getClass().getMethod("getConstructData").invoke(construct);
+                    Object material = data.getClass().getMethod("getSlotMaterial", ConstructSlot.class).invoke(data, slot);
+                    wicker = material == ConstructMaterial.WICKERWOOD;
+                } catch (Exception ignored) {
                 }
-            });
-            mnafix$hatPose = new Matrix4f(copy.last().pose());
-            mnafix$hatNormal = new Matrix3f(copy.last().normal());
-        } else if ("BANNER".equals(name)) {
-            ItemStack banner;
-            try {
-                Object data = ((Object) construct).getClass().getMethod("getConstructData").invoke(construct);
-                banner = (ItemStack) data.getClass().getMethod("getBanner").invoke(data);
-            } catch (Exception e) {
-                return;
+                double x = (left ? -1.0 : 1.0) * (wicker ? 0.38 : 0.53);
+                double y = wicker ? 0.2 : 0.23;
+                PoseStack copy = mnafix$copyWith(pose, p -> {
+                    p.translate(x, y, -0.05);
+                    p.scale(0.7f, 0.7f, 0.7f);
+                });
+                if (left) {
+                    mnafix$mainPose = new Matrix4f(copy.last().pose());
+                    mnafix$mainNormal = new Matrix3f(copy.last().normal());
+                } else {
+                    mnafix$offPose = new Matrix4f(copy.last().pose());
+                    mnafix$offNormal = new Matrix3f(copy.last().normal());
+                }
+                if (!mnafix$logged) {
+                    mnafix$logged = true;
+                    Matrix4f m = copy.last().pose();
+                    System.out.println("[heldfix5] capture " + name + " wicker=" + wicker
+                        + " m30=" + m.m30() + " m31=" + m.m31() + " m32=" + m.m32()
+                        + " m00=" + m.m00() + " m11=" + m.m11());
+                }
+            } else if ("HAT".equals(name)) {
+                ItemStack hat;
+                try {
+                    Object data = ((Object) construct).getClass().getMethod("getConstructData").invoke(construct);
+                    hat = (ItemStack) data.getClass().getMethod("getHat").invoke(data);
+                } catch (Exception e) {
+                    return;
+                }
+                if (hat == null || hat.isEmpty()) {
+                    mnafix$hatPose = null;
+                    mnafix$hatNormal = null;
+                    return;
+                }
+                PoseStack copy = mnafix$copyWith(pose, p -> {
+                    p.translate(0.0f, 1.775f, 0.0f);
+                    if (hat.getItem() instanceof BlockItem) {
+                        p.translate(0.0, -0.05, 0.0);
+                        p.scale(0.5f, 0.5f, 0.5f);
+                    } else if (hat.getItem() instanceof com.mna.api.entities.construct.ItemConstructPart) {
+                        p.translate(0.0, 0.0, 0.125);
+                        p.scale(0.5f, 0.5f, 0.5f);
+                    } else {
+                        p.translate(0.0, -0.125, 0.0);
+                        p.mulPose(Axis.XP.rotationDegrees(90.0f));
+                        p.scale(0.5f, 0.5f, 0.5f);
+                    }
+                });
+                mnafix$hatPose = new Matrix4f(copy.last().pose());
+                mnafix$hatNormal = new Matrix3f(copy.last().normal());
+            } else if ("BANNER".equals(name)) {
+                ItemStack banner;
+                try {
+                    Object data = ((Object) construct).getClass().getMethod("getConstructData").invoke(construct);
+                    banner = (ItemStack) data.getClass().getMethod("getBanner").invoke(data);
+                } catch (Exception e) {
+                    return;
+                }
+                if (banner == null || banner.isEmpty()) {
+                    mnafix$bannerPose = null;
+                    mnafix$bannerNormal = null;
+                    return;
+                }
+                PoseStack copy = mnafix$copyWith(pose, p -> {
+                    p.translate(0.0f, 1.35f, 0.25f);
+                    p.mulPose(Axis.YP.rotationDegrees(180.0f));
+                    p.scale(1.5f, 1.5f, 1.5f);
+                });
+                mnafix$bannerPose = new Matrix4f(copy.last().pose());
+                mnafix$bannerNormal = new Matrix3f(copy.last().normal());
             }
-            if (banner == null || banner.isEmpty()) {
-                mnafix$bannerPose = null;
-                mnafix$bannerNormal = null;
-                return;
-            }
-            PoseStack copy = mnafix$copyWith(pose, p -> {
-                p.translate(0.0f, 1.35f, 0.25f);
-                p.mulPose(Axis.YP.rotationDegrees(180.0f));
-                p.scale(1.5f, 1.5f, 1.5f);
-            });
-            mnafix$bannerPose = new Matrix4f(copy.last().pose());
-            mnafix$bannerNormal = new Matrix3f(copy.last().normal());
+        } catch (Exception ignored) {
         }
     }
 

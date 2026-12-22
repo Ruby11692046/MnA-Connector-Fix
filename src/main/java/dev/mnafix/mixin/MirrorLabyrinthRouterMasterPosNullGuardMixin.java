@@ -44,11 +44,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(targets = "com.aranaira.magichem.block.entity.routers.MirrorLabyrinthRouterBlockEntity", remap = false)
 public abstract class MirrorLabyrinthRouterMasterPosNullGuardMixin {
 
-    @Shadow
+    @Shadow(remap = false)
     private BlockPos masterPos;
 
     @Inject(method = "saveAdditional(Lnet/minecraft/nbt/CompoundTag;)V", at = @At("HEAD"), remap = false)
     private void mnafix$armMasterPosGuard(CompoundTag tag, CallbackInfo ci) {
+        if (RouterMasterPosGuard.disarm(this) && BlockPos.ZERO.equals(this.masterPos)) {
+            this.masterPos = null;
+        }
         if (this.masterPos == null) {
             this.masterPos = BlockPos.ZERO;
             RouterMasterPosGuard.arm(this);

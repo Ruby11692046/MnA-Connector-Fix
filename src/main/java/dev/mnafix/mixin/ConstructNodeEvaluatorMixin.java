@@ -112,7 +112,6 @@ public abstract class ConstructNodeEvaluatorMixin {
      * The flying branch already built {@code new Target(getNode(...))}
      * directly, so both branches collapse to this one call.
      */
-    @Overwrite(remap = false)
     public Target getGoal(double x, double y, double z) {
         return new Target(new Node(Mth.floor(x), Mth.floor(y), Mth.floor(z)));
     }

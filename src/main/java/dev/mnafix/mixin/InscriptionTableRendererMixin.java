@@ -71,7 +71,33 @@ public class InscriptionTableRendererMixin {
             float blue,
             float alpha,
             CallbackInfo ci) {
+        poseStack.pushPose();
         poseStack.translate(-0.5, 0, -0.5);
+    }
+
+    @Inject(
+            method = "postRender(Lcom/mojang/blaze3d/vertex/PoseStack;"
+                    + "Lcom/mna/blocks/tileentities/wizard_lab/InscriptionTableTile;"
+                    + "Lsoftware/bernie/geckolib/cache/object/BakedGeoModel;"
+                    + "Lnet/minecraft/client/renderer/MultiBufferSource;"
+                    + "Lcom/mojang/blaze3d/vertex/VertexConsumer;ZFIIFFFF)V",
+            at = @At("RETURN"))
+    private void mnafix$restorePreRenderTranslate(
+            PoseStack poseStack,
+            InscriptionTableTile tile,
+            BakedGeoModel model,
+            MultiBufferSource bufferSource,
+            VertexConsumer buffer,
+            boolean isReRender,
+            float partialTick,
+            int packedLight,
+            int packedOverlay,
+            float red,
+            float green,
+            float blue,
+            float alpha,
+            CallbackInfo ci) {
+        poseStack.popPose();
     }
 
     @Inject(
@@ -98,7 +124,35 @@ public class InscriptionTableRendererMixin {
             float blue,
             float alpha,
             CallbackInfo ci) {
-        poseStack.translate(0, 0, -1);
+        poseStack.pushPose();
+        poseStack.translate(0.0f, 0.0f, -1.0f);
+    }
+
+    @Inject(
+            method = "actuallyRender(Lcom/mojang/blaze3d/vertex/PoseStack;"
+                    + "Lcom/mna/blocks/tileentities/wizard_lab/InscriptionTableTile;"
+                    + "Lsoftware/bernie/geckolib/cache/object/BakedGeoModel;"
+                    + "Lnet/minecraft/client/renderer/RenderType;"
+                    + "Lnet/minecraft/client/renderer/MultiBufferSource;"
+                    + "Lcom/mojang/blaze3d/vertex/VertexConsumer;ZFIIFFFF)V",
+            at = @At("RETURN"))
+    private void mnafix$unshiftGeo(
+            PoseStack poseStack,
+            InscriptionTableTile tile,
+            BakedGeoModel model,
+            RenderType renderType,
+            MultiBufferSource bufferSource,
+            VertexConsumer buffer,
+            boolean isReRender,
+            float partialTick,
+            int packedLight,
+            int packedOverlay,
+            float red,
+            float green,
+            float blue,
+            float alpha,
+            CallbackInfo ci) {
+        poseStack.popPose();
     }
 
     @Inject(

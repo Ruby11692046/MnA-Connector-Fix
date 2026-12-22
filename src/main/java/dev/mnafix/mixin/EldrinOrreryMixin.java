@@ -124,7 +124,7 @@ public abstract class EldrinOrreryMixin {
             at = @At(value = "INVOKE",
                     target = "Lnet/minecraft/world/level/Level;getPlayerByUUID(Ljava/util/UUID;)"
                             + "Lnet/minecraft/world/entity/player/Player;"),
-            remap = false)
+            remap = false, require = 0)
     private static Player mnafix$playerByUuidOrNull(Level level, UUID uuid) {
         return uuid == null ? null : level.getPlayerByUUID(uuid);
     }

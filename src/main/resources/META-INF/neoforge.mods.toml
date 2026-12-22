@@ -5,11 +5,11 @@ license = "MIT"
 [[mods]]
 modId = "mnafix"
 version = "${mod_version}"
-displayName = "Mana and Artifice Fix (mnafix)"
+displayName = "MnA Connector Fix"
 authors = "Muse"
 description = '''
 Companion fix mod for Mana and Artifice 3.1.11 running on Minecraft 1.21.1
-NeoForge via Legacy Connector 0.5.6-nightly. Iteration 1: a decode-time id
+NeoForge via Legacy Connector 0.5.8. Iteration 1: a decode-time id
 repair lets all 17 mna:manaweave_patterns/* recipes parse with their real
 ids (Legacy Connector's codec otherwise decodes them with a discarded id
 and they NPE), so manaweave caches generate real patterns again. A guard

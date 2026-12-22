@@ -12,6 +12,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -81,14 +82,13 @@ public abstract class LivingEntitySoakedParticlesMixin {
     @Shadow
     private Map<Holder<MobEffect>, MobEffectInstance> activeEffects;
 
-    // "= null" initialisers are a stub-compile accommodation only: at
-    // runtime Mixin redirects these accesses to LivingEntity's fields,
-    // so the mixin class's own values are never read.
     @Shadow
-    private static final EntityDataAccessor<List<ParticleOptions>> DATA_EFFECT_PARTICLES = null;
+    @Final
+    private static EntityDataAccessor<List<ParticleOptions>> DATA_EFFECT_PARTICLES;
 
     @Shadow
-    private static final EntityDataAccessor<Boolean> DATA_EFFECT_AMBIENCE_ID = null;
+    @Final
+    private static EntityDataAccessor<Boolean> DATA_EFFECT_AMBIENCE_ID;
 
     @Inject(method = "updateSynchronizedMobEffectParticles", at = @At("HEAD"), cancellable = true)
     private void mnafix$suppressSoakedVanillaParticles(CallbackInfo ci) {
