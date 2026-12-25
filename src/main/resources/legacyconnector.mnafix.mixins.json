@@ -240,7 +240,10 @@
     "ContainerMagiciansWorkbenchHasComponentsGuardMixin",
     "ModifiedSpellPartInvalidRlGuardMixin",
     "SpellRecipeModifierInvalidRlGuardMixin",
-    "EmitterDataInvalidEnumGuardMixin"
+    "EmitterDataInvalidEnumGuardMixin",
+    "DefeatBossTriggerMissingFieldGuardMixin",
+    "MagicLevelTriggerMissingFieldGuardMixin",
+    "TierTriggerMissingFieldGuardMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
