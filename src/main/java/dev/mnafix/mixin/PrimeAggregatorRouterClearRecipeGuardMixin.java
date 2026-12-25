@@ -3,6 +3,7 @@ package dev.mnafix.mixin;
 import com.aranaira.magichem.block.entity.PrimeAggregatorBlockEntity;
 import com.aranaira.magichem.block.entity.routers.PrimeAggregatorRouterBlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 
 /**
  * clearRecipe delegation for PrimeAggregatorRouterBlockEntity (guest2, card
@@ -26,6 +27,7 @@ import org.spongepowered.asm.mixin.Mixin;
  * legacyconnector.mnafix.mixins.json; remap = false follows the
  * integrated Magichem-targeting mixins.
  */
+@Pseudo
 @Mixin(value = PrimeAggregatorRouterBlockEntity.class, remap = false)
 public abstract class PrimeAggregatorRouterClearRecipeGuardMixin {
 

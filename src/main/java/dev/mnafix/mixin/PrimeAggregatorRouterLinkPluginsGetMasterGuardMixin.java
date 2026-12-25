@@ -4,6 +4,7 @@ import com.aranaira.magichem.block.entity.PrimeAggregatorBlockEntity;
 import com.aranaira.magichem.block.entity.ext.AbstractDirectionalPluginBlockEntity;
 import com.aranaira.magichem.block.entity.routers.PrimeAggregatorRouterBlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
@@ -36,6 +37,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * (see snapshot 0.14.28 ActuatorFire crash, card
  * 0mxpb4n0b0d4k1m411h0671026q65).
  */
+@Pseudo
 @Mixin(value = PrimeAggregatorRouterBlockEntity.class, remap = false)
 public abstract class PrimeAggregatorRouterLinkPluginsGetMasterGuardMixin {
 

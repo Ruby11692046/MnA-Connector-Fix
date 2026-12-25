@@ -113,7 +113,16 @@ public abstract class WanderingWizardInventoryCodecMixin extends BaseClientMessa
             self.hasXPBar = buf.readBoolean();
             self.canRestock = buf.readBoolean();
             self.isFinalized = buf.readBoolean();
-        } catch (IllegalArgumentException | IndexOutOfBoundsException e) {
+        } catch (RuntimeException e) {
+            // Widened from IllegalArgumentException | IndexOutOfBoundsException
+            // (card 0my1us02l291z2a2t3i39145k3u0v): the STREAM_CODEC path in
+            // WanderingWizardOffersCodec.readOffers can also fail with
+            // netty DecoderException (malformed offers) or
+            // IllegalStateException (registryView with no registry access),
+            // which used to escape decode and drop the connection. The
+            // original intent is "invalid message": log, return with
+            // messageIsValid still false, let Handle ignore it. Errors
+            // (OOM etc.) are deliberately not caught.
             ManaAndArtifice.LOGGER.error("Error decoding WanderingWizardInventoryMessage: " + e);
             return message;
         }

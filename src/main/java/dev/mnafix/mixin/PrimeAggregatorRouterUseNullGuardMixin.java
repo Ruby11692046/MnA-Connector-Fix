@@ -11,6 +11,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -42,6 +43,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * {@code mixins} list of {@code legacyconnector.mnafix.mixins.json}
  * (the guard already is; the accessor must be added, see README).
  */
+@Pseudo
 @Mixin(value = PrimeAggregatorRouterBlock.class, remap = false)
 public abstract class PrimeAggregatorRouterUseNullGuardMixin {
 

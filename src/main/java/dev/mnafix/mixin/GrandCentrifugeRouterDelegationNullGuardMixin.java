@@ -1,6 +1,7 @@
 package dev.mnafix.mixin;
 
 import com.aranaira.magichem.block.entity.routers.GrandCentrifugeRouterBlockEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -70,6 +71,16 @@ public abstract class GrandCentrifugeRouterDelegationNullGuardMixin {
     private void mnafix$guardGetRecipeItemBoolean(boolean flag, CallbackInfoReturnable<ItemStack> cir) {
         if (((GrandCentrifugeRouterBlockEntity) (Object) this).getMaster() == null) {
             cir.setReturnValue(ItemStack.EMPTY.copy());
+        }
+    }
+
+    // setRecipe unconnected guard (guest4 patch 0my22om706f0l37082q6h135q4111):
+    // original is a bare getMaster().setRecipe(...) delegation; when
+    // unconnected return (byte) 1 like the other guarded routers.
+    @Inject(method = "setRecipe(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/player/Player;)B", at = @At("HEAD"), cancellable = true, remap = false)
+    private void mnafix$guardSetRecipe(ItemStack stack, Player player, CallbackInfoReturnable<Byte> cir) {
+        if (((GrandCentrifugeRouterBlockEntity) (Object) this).getMaster() == null) {
+            cir.setReturnValue((byte) 1);
         }
     }
 }

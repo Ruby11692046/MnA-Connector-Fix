@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Safety net for the Legacy Connector manaweave-pattern failure.
@@ -49,6 +50,9 @@ public abstract class ManaweaveCacheTileMixin {
     @Shadow
     private ResourceLocation[] requiredPatterns;
 
+    @Shadow
+    private UUID tileId;
+
     // Private in the target; Mixin merges this into the target class, so a
     // widened abstract shadow is the standard way to call it.
     @Shadow
@@ -67,10 +71,26 @@ public abstract class ManaweaveCacheTileMixin {
             // Safety net only: no manaweave patterns loaded, so there is
             // nothing to generate. Mark generated so Tick() does not retry
             // (and re-crash) on every tick; the cache stays closed/inert.
+            // Mirror the tail of the normal generate(): it assigns
+            // tileId = UUID.randomUUID() before generated = true, then
+            // setChanged() + sendBlockUpdated(pos, state, state, 3).
+            // Skipping the tileId assignment left generated=true with a
+            // null tileId, and getCacheData() (save / getUpdateTag)
+            // unconditionally calls tileId.toString() once generated,
+            // so the inert cache NPEd on chunk save and on client sync.
+            // Keep an existing id if one is somehow already assigned
+            // (e.g. loaded data), matching parseCachedData's round-trip.
+            if (this.tileId == null) {
+                this.tileId = UUID.randomUUID();
+            }
             this.generated = true;
             this.isBuff = false;
             ManaweaveCacheTile self = (ManaweaveCacheTile) (Object) this;
             self.setChanged();
+            if (self.getLevel() != null) {
+                self.getLevel().sendBlockUpdated(self.getBlockPos(),
+                        self.getBlockState(), self.getBlockState(), 3);
+            }
             com.mojang.logging.LogUtils.getLogger().warn(
                     "[mnafix] ManaweaveCacheTile at {} has no manaweave patterns loaded "
                             + "(all 17 mna:manaweave_patterns/* recipes failed to parse); "
