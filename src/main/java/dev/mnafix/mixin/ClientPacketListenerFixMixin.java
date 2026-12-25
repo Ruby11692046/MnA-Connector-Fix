@@ -1,17 +1,20 @@
 package dev.mnafix.mixin;
 
-import com.mna.effects.EffectInit;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.game.ClientboundRemoveMobEffectPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -59,12 +62,33 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@code Minecraft.getInstance()} instead (the field holds that same
  * singleton). {@code level} IS declared on {@code ClientPacketListener}
  * itself, so it stays a {@code @Shadow} (as in M&amp;A's mixin).
+ *
+ * <p>The REDUCE check is by registry name ({@code mna:reduced}, the id
+ * {@code EffectInit.REDUCE} registers under), not by direct reference:
+ * this mixin targets a vanilla class, so on a cold / re-translating
+ * Legacy Connector cache the translated {@code com.mna} classes may not
+ * exist yet when this handler is merged/verified -- the same
+ * ClassMetadataNotFound shape as the LivingEntity/EffectSoaked and
+ * RecipeManagerApplyMixin cold-cache FATALs. The packet's effect holder
+ * comes from the synced mob-effect registry, so its key is present;
+ * identity with the registered REDUCE effect and key equality coincide.
  */
 @Mixin(value = ClientPacketListener.class, remap = false)
 public class ClientPacketListenerFixMixin {
 
     @Shadow(remap = false)
     private ClientLevel level;
+
+    @Unique
+    private static final ResourceLocation MNAFIX$REDUCE_ID =
+            ResourceLocation.fromNamespaceAndPath("mna", "reduced");
+
+    @Unique
+    private static boolean mnafix$isReduce(Holder<MobEffect> effect) {
+        return effect.unwrapKey()
+                .map(key -> key.location().equals(MNAFIX$REDUCE_ID))
+                .orElse(false);
+    }
 
     @Inject(method = "handleUpdateMobEffect", at = @At("HEAD"), cancellable = true, remap = false)
     private void mnafix$handleUpdateMobEffect(ClientboundUpdateMobEffectPacket packet, CallbackInfo ci) {
@@ -84,7 +108,7 @@ public class ClientPacketListenerFixMixin {
             }
             living.forceAddEffect(instance, null);
             // M&A's translated handler: REDUCE -> refreshDimensions().
-            if (packet.getEffect().value() == EffectInit.REDUCE.value()) {
+            if (mnafix$isReduce(packet.getEffect())) {
                 living.refreshDimensions();
             }
         }
@@ -98,7 +122,7 @@ public class ClientPacketListenerFixMixin {
         if (entity instanceof LivingEntity living) {
             living.removeEffectNoUpdate(packet.effect());
             // M&A's translated handler: REDUCE -> refreshDimensions().
-            if (packet.effect().value() == EffectInit.REDUCE.value()) {
+            if (mnafix$isReduce(packet.effect())) {
                 living.refreshDimensions();
             }
         }
