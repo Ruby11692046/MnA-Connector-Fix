@@ -243,7 +243,8 @@
     "EmitterDataInvalidEnumGuardMixin",
     "DefeatBossTriggerMissingFieldGuardMixin",
     "MagicLevelTriggerMissingFieldGuardMixin",
-    "TierTriggerMissingFieldGuardMixin"
+    "TierTriggerMissingFieldGuardMixin",
+    "RitualStageTicksPersistMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
