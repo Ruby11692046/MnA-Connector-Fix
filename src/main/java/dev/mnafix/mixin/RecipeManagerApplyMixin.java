@@ -1,9 +1,6 @@
 package dev.mnafix.mixin;
 
 import com.google.gson.JsonElement;
-import com.mna.recipes.manaweaving.ManaweavingPattern;
-import com.mna.recipes.manaweaving.ManaweavingPatternSerializer;
-import com.mna.tools.manaweave.RecognitionEngine;
 import com.mojang.logging.LogUtils;
 import dev.mnafix.DecodeContext;
 import dev.mnafix.RecipeIdCache;
@@ -20,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.Map;
 
 /**
@@ -96,29 +94,60 @@ public class RecipeManagerApplyMixin {
     @Inject(method = "replaceRecipes", at = @At("RETURN"), remap = false)
     private void mnafix$repairSyncedManaweave(Iterable<RecipeHolder<?>> recipes,
             CallbackInfo ci) {
+        // The M&A types are reached reflectively, by name only. This mixin
+        // targets a vanilla class, so it is applied when RecipeManager
+        // loads -- potentially before Legacy Connector has (re)translated
+        // the legacy mod into its cache, when the translated com.mna
+        // classes do not exist yet for Mixin's metadata resolution or for
+        // verification of the merged handler. Direct references here are
+        // the same shape as the LivingEntity/EffectSoaked cold-cache
+        // ClassMetadataNotFound FATAL. By the time replaceRecipes runs,
+        // the synced recipes (and therefore the legacy classes) are
+        // present, so resolving the names here is safe; if M&A is absent
+        // entirely there is nothing to repair and this is a no-op.
         try {
-            Field f = RecognitionEngine.class.getDeclaredField("trainingData");
+            ClassLoader loader = getClass().getClassLoader();
+            Class<?> engineClass = Class.forName(
+                    "com.mna.tools.manaweave.RecognitionEngine", true, loader);
+            Class<?> patternClass = Class.forName(
+                    "com.mna.recipes.manaweaving.ManaweavingPattern", false, loader);
+            Class<?> serializerClass = Class.forName(
+                    "com.mna.recipes.manaweaving.ManaweavingPatternSerializer",
+                    false, loader);
+            Object engine = engineClass.getField("instance").get(null);
+            Field f = engineClass.getDeclaredField("trainingData");
             f.setAccessible(true);
             @SuppressWarnings("unchecked")
             Map<ResourceLocation, ?> trainingData =
-                    (Map<ResourceLocation, ?>) f.get(RecognitionEngine.instance);
+                    (Map<ResourceLocation, ?>) f.get(engine);
+            @SuppressWarnings("unchecked")
+            Map<ResourceLocation, Object> allRecipes =
+                    (Map<ResourceLocation, Object>) serializerClass
+                            .getField("ALL_RECIPES").get(null);
+            Method patternGet = patternClass.getMethod("get");
+            Method register = engineClass.getMethod(
+                    "registerTrainingDataSample",
+                    ResourceLocation.class, byte[][].class);
             int repaired = 0;
             for (RecipeHolder<?> holder : recipes) {
-                if (holder.value() instanceof ManaweavingPattern pattern
+                if (patternClass.isInstance(holder.value())
                         && !UNKNOWN_ID.equals(holder.id())) {
                     trainingData.remove(holder.id());
-                    RecognitionEngine.instance.registerTrainingDataSample(
-                            holder.id(), pattern.get());
-                    ManaweavingPatternSerializer.ALL_RECIPES.put(holder.id(), pattern);
+                    register.invoke(engine, holder.id(),
+                            patternGet.invoke(holder.value()));
+                    allRecipes.put(holder.id(), holder.value());
                     repaired++;
                 }
             }
             if (repaired > 0) {
                 trainingData.remove(UNKNOWN_ID);
-                ManaweavingPatternSerializer.ALL_RECIPES.remove(UNKNOWN_ID);
+                allRecipes.remove(UNKNOWN_ID);
                 LOGGER.info("[mnafix] repaired {} synced manaweave patterns "
                         + "(training data re-registered under real ids)", repaired);
             }
+        } catch (ClassNotFoundException e) {
+            LOGGER.warn("[mnafix] manaweave classes not present ({}), "
+                    + "skipping synced pattern repair", e.getMessage());
         } catch (ReflectiveOperationException | RuntimeException e) {
             LOGGER.error("[mnafix] synced manaweave repair failed", e);
         }
