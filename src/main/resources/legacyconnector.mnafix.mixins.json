@@ -40,7 +40,8 @@
     "GuideRecipeSpellPartAbsentGuardMixin",
     "GuidebookEntryAbsentGuardMixin",
     "GuideRecipeSectionAbsentGuardMixin",
-    "GuiGuideBookAbsentEntryGuardMixin"
+    "GuiGuideBookAbsentEntryGuardMixin",
+    "SearchableGuiKeyPressedGuardMixin"
   ],
   "compatibilityLevel": "JAVA_21",
   "injectors": {
@@ -238,7 +239,8 @@
     "MagiciansWorkbenchRememberedRecipeGuardMixin",
     "ContainerMagiciansWorkbenchHasComponentsGuardMixin",
     "ModifiedSpellPartInvalidRlGuardMixin",
-    "SpellRecipeModifierInvalidRlGuardMixin"
+    "SpellRecipeModifierInvalidRlGuardMixin",
+    "EmitterDataInvalidEnumGuardMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
