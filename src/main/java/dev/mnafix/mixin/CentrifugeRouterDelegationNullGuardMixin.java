@@ -4,6 +4,7 @@ import com.aranaira.magichem.block.entity.CentrifugeBlockEntity;
 import com.aranaira.magichem.block.entity.routers.CentrifugeRouterBlockEntity;
 import com.aranaira.magichem.item.MateriaItem;
 import dev.mnafix.RouterDelegationAccessorGuard;
+import dev.mnafix.RouterMasterRefresh;
 import dev.mnafix.mixin.CentrifugeRouterMasterAccessor;
 import java.util.HashMap;
 import java.util.Map;
@@ -64,14 +65,15 @@ public abstract class CentrifugeRouterDelegationNullGuardMixin {
      */
     private boolean mnafix$isDelegationOrphaned() {
         CentrifugeRouterBlockEntity self = (CentrifugeRouterBlockEntity) (Object) this;
-        boolean cachedNull =
-                ((CentrifugeRouterMasterAccessor) self).mnafix$getCachedMaster() == null;
+        CentrifugeBlockEntity cached =
+                ((CentrifugeRouterMasterAccessor) self).mnafix$getCachedMaster();
         BlockPos masterPos = self.getMasterPos();
         Level level = ((BlockEntity) (Object) this).getLevel();
+        boolean cachedStale = RouterMasterRefresh.isStale(level, masterPos, cached);
         boolean resolves = level != null && masterPos != null
                 && level.getBlockEntity(masterPos) instanceof CentrifugeBlockEntity;
         return RouterDelegationAccessorGuard.isOrphaned(
-                cachedNull, masterPos == null, resolves);
+                cached == null, cachedStale, masterPos == null, resolves);
     }
 
     // (rewrite of the 0.14.41 (ii) handler)

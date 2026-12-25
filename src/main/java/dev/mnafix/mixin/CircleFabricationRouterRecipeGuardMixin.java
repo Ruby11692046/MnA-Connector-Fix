@@ -2,6 +2,7 @@ package dev.mnafix.mixin;
 
 import com.aranaira.magichem.block.entity.CircleFabricationBlockEntity;
 import com.aranaira.magichem.block.entity.routers.CircleFabricationRouterBlockEntity;
+import dev.mnafix.RouterMasterRefresh;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -56,9 +57,16 @@ public abstract class CircleFabricationRouterRecipeGuardMixin {
                 (CircleFabricationRouterBlockEntity) (Object) this;
         CircleFabricationBlockEntity master =
                 ((CircleFabricationRouterMasterAccessor) self).mnafix$getCachedMaster();
+        BlockPos masterPos = self.getMasterPos();
+        Level level = ((BlockEntity) (Object) this).getLevel();
+        // Drop a stale cached master (removed/replaced at masterPos)
+        // before deciding: only a live same-type BlockEntity at
+        // masterPos (or a non-stale cache = that same instance) may
+        // receive clearRecipe / let setRecipe/getRecipeItem run.
+        if (RouterMasterRefresh.isStale(level, masterPos, master)) {
+            master = null;
+        }
         if (master == null) {
-            BlockPos masterPos = self.getMasterPos();
-            Level level = ((BlockEntity) (Object) this).getLevel();
             if (masterPos != null && level != null
                     && level.getBlockEntity(masterPos) instanceof CircleFabricationBlockEntity found) {
                 master = found;

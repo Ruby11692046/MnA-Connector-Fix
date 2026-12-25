@@ -2,6 +2,7 @@ package dev.mnafix.mixin;
 
 import com.aranaira.magichem.block.entity.MateriaManifestBlockEntity;
 import com.aranaira.magichem.block.entity.routers.MateriaManifestRouterBlockEntity;
+import dev.mnafix.RouterMasterRefresh;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -64,11 +65,13 @@ public abstract class MateriaManifestRouterGetCapabilityGuardMixin {
 
     private boolean mnafix$isOrphanedForCapability() {
         MateriaManifestRouterBlockEntity self = (MateriaManifestRouterBlockEntity) (Object) this;
-        if (((MateriaManifestRouterMasterAccessor) self).mnafix$getCachedMaster() != null) {
-            return false;
-        }
         Level level = ((BlockEntity) (Object) this).getLevel();
         BlockPos masterPos = self.getMasterPos();
+        MateriaManifestBlockEntity cached =
+                ((MateriaManifestRouterMasterAccessor) self).mnafix$getCachedMaster();
+        if (cached != null && !RouterMasterRefresh.isStale(level, masterPos, cached)) {
+            return false;
+        }
         return level == null || masterPos == null
                 || !(level.getBlockEntity(masterPos) instanceof MateriaManifestBlockEntity);
     }

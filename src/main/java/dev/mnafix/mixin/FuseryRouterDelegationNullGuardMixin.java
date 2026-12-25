@@ -4,6 +4,7 @@ import com.aranaira.magichem.block.entity.FuseryBlockEntity;
 import com.aranaira.magichem.block.entity.routers.FuseryRouterBlockEntity;
 import com.aranaira.magichem.item.MateriaItem;
 import dev.mnafix.RouterDelegationAccessorGuard;
+import dev.mnafix.RouterMasterRefresh;
 import dev.mnafix.mixin.FuseryRouterMasterAccessor;
 import java.util.HashMap;
 import java.util.Map;
@@ -64,14 +65,15 @@ public abstract class FuseryRouterDelegationNullGuardMixin {
      */
     private boolean mnafix$isDelegationOrphaned() {
         FuseryRouterBlockEntity self = (FuseryRouterBlockEntity) (Object) this;
-        boolean cachedNull =
-                ((FuseryRouterMasterAccessor) self).mnafix$getCachedMaster() == null;
+        FuseryBlockEntity cached =
+                ((FuseryRouterMasterAccessor) self).mnafix$getCachedMaster();
         BlockPos masterPos = self.getMasterPos();
         Level level = ((BlockEntity) (Object) this).getLevel();
+        boolean cachedStale = RouterMasterRefresh.isStale(level, masterPos, cached);
         boolean resolves = level != null && masterPos != null
                 && level.getBlockEntity(masterPos) instanceof FuseryBlockEntity;
         return RouterDelegationAccessorGuard.isOrphaned(
-                cachedNull, masterPos == null, resolves);
+                cached == null, cachedStale, masterPos == null, resolves);
     }
 
     // (rewrite of the 0.14.41 (ii) handler)

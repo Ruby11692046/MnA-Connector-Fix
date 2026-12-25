@@ -37,7 +37,23 @@ public final class RouterDelegationAccessorGuard {
      */
     public static boolean isOrphaned(boolean cachedMasterNull,
             boolean masterPosNull, boolean masterPosResolves) {
-        if (!cachedMasterNull) {
+        return isOrphaned(cachedMasterNull, false, masterPosNull, masterPosResolves);
+    }
+
+    /**
+     * Stale-aware form (card 0my21oncr5f0m3m1b2s6k400p6842). A cached
+     * master that RouterMasterRefresh.isStale() reports as removed or
+     * replaced at masterPos (loaded chunk only; unloaded chunks never
+     * report stale) must not count as connected: treat it exactly like
+     * an empty cache, so a live same-type replacement still resolves
+     * (the original body re-resolves it after the getMaster() HEAD
+     * refresh clears the cache), while a removed/wrong-type master is
+     * orphaned and the guard cancels before the original body can
+     * checkcast or self-delete the router.
+     */
+    public static boolean isOrphaned(boolean cachedMasterNull, boolean cachedMasterStale,
+            boolean masterPosNull, boolean masterPosResolves) {
+        if (!cachedMasterNull && !cachedMasterStale) {
             return false;
         }
         if (masterPosNull) {

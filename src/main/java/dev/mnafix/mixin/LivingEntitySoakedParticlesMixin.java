@@ -1,6 +1,5 @@
 package dev.mnafix.mixin;
 
-import com.mna.effects.neutral.EffectSoaked;
 import dev.mnafix.SoakedParticleSyncFilter;
 import java.util.List;
 import java.util.Map;
@@ -11,6 +10,8 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.EffectParticleModificationEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
@@ -92,11 +93,22 @@ public abstract class LivingEntitySoakedParticlesMixin {
 
     @Inject(method = "updateSynchronizedMobEffectParticles", at = @At("HEAD"), cancellable = true)
     private void mnafix$suppressSoakedVanillaParticles(CallbackInfo ci) {
+        // NeoForge 1.21.1 vanilla: map every instance to a posted
+        // EffectParticleModificationEvent, filter event.isVisible(),
+        // map event.getParticleOptions(). Reproduced exactly, with the
+        // Soaked suppression applied AFTER the event: a listener that
+        // setVisible(true) or setParticleOptions(...) on Soaked still
+        // cannot resurrect its vanilla particles (that suppression is
+        // this mixin's purpose), while every other effect honours the
+        // listener's visibility/options changes.
+        LivingEntity self = (LivingEntity) (Object) this;
         List<ParticleOptions> particles = this.activeEffects.values().stream()
-                .filter((instance) -> SoakedParticleSyncFilter.shouldSync(
-                        instance.isVisible(),
-                        instance.getEffect().value() instanceof EffectSoaked))
-                .map(MobEffectInstance::getParticleOptions)
+                .map((instance) -> NeoForge.EVENT_BUS.post(
+                        new EffectParticleModificationEvent(self, instance)))
+                .filter((event) -> SoakedParticleSyncFilter.shouldSync(
+                        event.isVisible(),
+                        mnafix$isSoakedEffect(event.getEffect().getEffect().value().getClass())))
+                .map(EffectParticleModificationEvent::getParticleOptions)
                 .toList();
         ((Entity) (Object) this).getEntityData().set(DATA_EFFECT_PARTICLES, particles);
         // areAllEffectsAmbient(values): all visible instances are ambient.
@@ -105,5 +117,14 @@ public abstract class LivingEntitySoakedParticlesMixin {
                 .allMatch(MobEffectInstance::isAmbient);
         ((Entity) (Object) this).getEntityData().set(DATA_EFFECT_AMBIENCE_ID, Boolean.valueOf(allAmbient));
         ci.cancel();
+    }
+
+    private static boolean mnafix$isSoakedEffect(Class<?> effectClass) {
+        for (Class<?> c = effectClass; c != null; c = c.getSuperclass()) {
+            if ("com.mna.effects.neutral.EffectSoaked".equals(c.getName())) {
+                return true;
+            }
+        }
+        return false;
     }
 }

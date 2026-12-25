@@ -2,6 +2,7 @@ package dev.mnafix.mixin;
 
 import com.aranaira.magichem.block.entity.CentrifugeBlockEntity;
 import com.aranaira.magichem.block.entity.routers.CentrifugeRouterBlockEntity;
+import dev.mnafix.RouterMasterRefresh;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -41,9 +42,19 @@ public abstract class CentrifugeRouterClearRecipeGuardMixin {
         CentrifugeRouterBlockEntity self = (CentrifugeRouterBlockEntity) (Object) this;
         CentrifugeBlockEntity master =
                 ((CentrifugeRouterMasterAccessor) self).mnafix$getCachedMaster();
+        BlockPos masterPos = self.getMasterPos();
+        Level level = ((BlockEntity) (Object) this).getLevel();
+        // Stale cached master (removed/replaced at masterPos, loaded
+        // chunk) must not receive the delegation: drop it and fall
+        // back to the type-checked live lookup below, so clearRecipe
+        // only ever delegates to the BlockEntity currently at
+        // masterPos (or a non-stale cache, which is that same
+        // instance). Unloaded master chunk: isStale is false and the
+        // cache is kept, matching RouterMasterRefresh's guard.
+        if (RouterMasterRefresh.isStale(level, masterPos, master)) {
+            master = null;
+        }
         if (master == null) {
-            BlockPos masterPos = self.getMasterPos();
-            Level level = ((BlockEntity) (Object) this).getLevel();
             if (masterPos != null && level != null
                     && level.getBlockEntity(masterPos) instanceof CentrifugeBlockEntity found) {
                 master = found;

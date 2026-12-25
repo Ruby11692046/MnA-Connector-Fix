@@ -1,8 +1,10 @@
 package dev.mnafix.mixin;
 
 import com.aranaira.magichem.block.entity.routers.PrimeAggregatorRouterBlockEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -41,6 +43,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * names are unchanged by LC conversion; remap = false follows the
  * integrated Magichem-targeting mixins.
  */
+@Pseudo
 @Mixin(value = PrimeAggregatorRouterBlockEntity.class, remap = false)
 public abstract class PrimeAggregatorRouterDelegationNullGuardMixin {
 
@@ -56,6 +59,16 @@ public abstract class PrimeAggregatorRouterDelegationNullGuardMixin {
     private void mnafix$guardGetRecipeItemBoolean(boolean flag, CallbackInfoReturnable<ItemStack> cir) {
         if (((PrimeAggregatorRouterBlockEntity) (Object) this).getMaster() == null) {
             cir.setReturnValue(ItemStack.EMPTY.copy());
+        }
+    }
+
+    // setRecipe unconnected guard (guest4 patch 0my22om706f0l37082q6h135q4111):
+    // original is a bare getMaster().setRecipe(...) delegation; when
+    // unconnected return (byte) 1 like the other guarded routers.
+    @Inject(method = "setRecipe(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/player/Player;)B", at = @At("HEAD"), cancellable = true, remap = false)
+    private void mnafix$guardSetRecipe(ItemStack stack, Player player, CallbackInfoReturnable<Byte> cir) {
+        if (((PrimeAggregatorRouterBlockEntity) (Object) this).getMaster() == null) {
+            cir.setReturnValue((byte) 1);
         }
     }
 }

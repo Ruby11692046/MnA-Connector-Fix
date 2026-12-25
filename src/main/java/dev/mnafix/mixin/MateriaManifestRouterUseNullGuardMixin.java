@@ -3,6 +3,7 @@ package dev.mnafix.mixin;
 import com.aranaira.magichem.block.MateriaManifestRouterBlock;
 import com.aranaira.magichem.block.entity.routers.MateriaManifestRouterBlockEntity;
 import com.aranaira.magichem.block.entity.MateriaManifestBlockEntity;
+import dev.mnafix.RouterMasterRefresh;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -48,7 +49,7 @@ public abstract class MateriaManifestRouterUseNullGuardMixin {
     @Inject(method = "use(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;", at = @At("HEAD"), cancellable = true, remap = false)
     private void mnafix$guardOrphanUse(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit, CallbackInfoReturnable<InteractionResult> cir) {
         if (pLevel.getBlockEntity(pPos) instanceof MateriaManifestRouterBlockEntity router
-                && ((MateriaManifestRouterMasterAccessor) router).mnafix$getCachedMaster() == null
+                && mnafix$cachedMasterUnusable(pLevel, router)
                 && !(router.getMasterPos() != null
                         && pLevel.getBlockEntity(router.getMasterPos()) instanceof MateriaManifestBlockEntity)) {
             cir.setReturnValue(InteractionResult.PASS);
@@ -56,4 +57,12 @@ public abstract class MateriaManifestRouterUseNullGuardMixin {
         }
     }
 
+    /** Cached master absent or stale (removed/replaced at masterPos). */
+    private static boolean mnafix$cachedMasterUnusable(Level level,
+            MateriaManifestRouterBlockEntity router) {
+        MateriaManifestBlockEntity cached =
+                ((MateriaManifestRouterMasterAccessor) router).mnafix$getCachedMaster();
+        return cached == null
+                || RouterMasterRefresh.isStale(level, router.getMasterPos(), cached);
+    }
 }
