@@ -267,7 +267,8 @@
     "RunescribingTableQuickMoveMixin",
     "ManaweavingAltarSidedHandlerMixin",
     "ConstructStoragePersistMixin",
-    "RuneForgeCookingRecipeMixin"
+    "RuneForgeCookingRecipeMixin",
+    "EldrinAltarDropInventoryMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
