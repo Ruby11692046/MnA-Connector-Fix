@@ -262,7 +262,8 @@
     "ColoringCauldronBlockEntityAccessor",
     "ItemSpellChanneledStopMixin",
     "LivingEntityChanneledStopMixin",
-    "RequiredConstructPartPredicateGuardMixin"
+    "RequiredConstructPartPredicateGuardMixin",
+    "ManaReservoirProjectorSetChangedMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
