@@ -269,7 +269,8 @@
     "ConstructStoragePersistMixin",
     "RuneForgeCookingRecipeMixin",
     "EldrinAltarDropInventoryMixin",
-    "SpellBookSlotGuardMixin"
+    "SpellBookSlotGuardMixin",
+    "RitualCancelReagentReturnMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
