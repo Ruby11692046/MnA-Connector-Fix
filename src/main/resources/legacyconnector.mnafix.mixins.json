@@ -259,7 +259,9 @@
     "PrimeAggregatorLootSuppressMixin",
     "BreakDischargeOnRemoveMixin",
     "MateriaManifestBlockEntityAccessor",
-    "ColoringCauldronBlockEntityAccessor"
+    "ColoringCauldronBlockEntityAccessor",
+    "ItemSpellChanneledStopMixin",
+    "LivingEntityChanneledStopMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
