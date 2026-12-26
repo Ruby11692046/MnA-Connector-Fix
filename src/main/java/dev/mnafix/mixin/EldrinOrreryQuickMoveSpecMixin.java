@@ -36,7 +36,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 public abstract class EldrinOrreryQuickMoveSpecMixin {
 
     private static final String QUICK_MOVE =
-            "m_7648_(Lnet/minecraft/world/entity/player/Player;I)Lnet/minecraft/world/item/ItemStack;";
+            "quickMoveStack(Lnet/minecraft/world/entity/player/Player;I)Lnet/minecraft/world/item/ItemStack;";
     private static final String HANDLER_CALL =
             "Lcom/aranaira/magichem/util/InventoryHelper;quickMoveStackHandler("
                     + "ILnet/minecraft/core/NonNullList;[Lcom/mojang/datafixers/util/Pair;"
