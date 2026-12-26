@@ -272,7 +272,10 @@
     "SpellBookSlotGuardMixin",
     "RitualCancelReagentReturnMixin",
     "EldrinCapacitorSetChangedMixin",
-    "SpellAdjustmentsGuardMixin"
+    "SpellAdjustmentsGuardMixin",
+    "UpdateCodexUnlocksGuardMixin",
+    "SendCodexEntryReadGuardMixin",
+    "CodexUnlocksLoadGuardMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
