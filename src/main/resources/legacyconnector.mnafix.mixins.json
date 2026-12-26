@@ -245,7 +245,10 @@
     "MagicLevelTriggerMissingFieldGuardMixin",
     "TierTriggerMissingFieldGuardMixin",
     "ConstructPlaceBlockConsumeMixin",
-    "ConstructEatItemConsumeMixin"
+    "ConstructEatItemConsumeMixin",
+    "UpdateCodexUnlocksGuardMixin",
+    "SendCodexEntryReadGuardMixin",
+    "CodexUnlocksLoadGuardMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
