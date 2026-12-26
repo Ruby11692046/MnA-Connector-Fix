@@ -265,7 +265,8 @@
     "RequiredConstructPartPredicateGuardMixin",
     "ManaReservoirProjectorSetChangedMixin",
     "RunescribingTableQuickMoveMixin",
-    "ManaweavingAltarSidedHandlerMixin"
+    "ManaweavingAltarSidedHandlerMixin",
+    "ConstructStoragePersistMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
