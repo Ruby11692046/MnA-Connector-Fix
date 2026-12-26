@@ -243,7 +243,9 @@
     "EmitterDataInvalidEnumGuardMixin",
     "DefeatBossTriggerMissingFieldGuardMixin",
     "MagicLevelTriggerMissingFieldGuardMixin",
-    "TierTriggerMissingFieldGuardMixin"
+    "TierTriggerMissingFieldGuardMixin",
+    "ConstructPlaceBlockConsumeMixin",
+    "ConstructEatItemConsumeMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
