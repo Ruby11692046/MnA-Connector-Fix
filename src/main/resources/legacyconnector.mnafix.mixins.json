@@ -266,7 +266,8 @@
     "ManaReservoirProjectorSetChangedMixin",
     "RunescribingTableQuickMoveMixin",
     "ManaweavingAltarSidedHandlerMixin",
-    "ConstructStoragePersistMixin"
+    "ConstructStoragePersistMixin",
+    "RuneForgeCookingRecipeMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
