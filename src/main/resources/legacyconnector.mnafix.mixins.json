@@ -268,7 +268,8 @@
     "ManaweavingAltarSidedHandlerMixin",
     "ConstructStoragePersistMixin",
     "RuneForgeCookingRecipeMixin",
-    "EldrinAltarDropInventoryMixin"
+    "EldrinAltarDropInventoryMixin",
+    "SpellBookSlotGuardMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
