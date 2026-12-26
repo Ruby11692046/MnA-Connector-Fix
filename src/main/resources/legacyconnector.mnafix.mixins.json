@@ -252,7 +252,8 @@
     "GrandFuseryQuickMoveSpecMixin",
     "EldrinOrreryQuickMoveSpecMixin",
     "GrandCircleFabricationWisdomInsertGuardMixin",
-    "GrandCentrifugeBottlesOutputGuardMixin"
+    "GrandCentrifugeBottlesOutputGuardMixin",
+    "CastingResourceReadNbtOrderMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
