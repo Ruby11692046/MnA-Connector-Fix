@@ -250,7 +250,9 @@
     "CentrifugeQuickMoveSpecMixin",
     "FuseryQuickMoveSpecMixin",
     "GrandFuseryQuickMoveSpecMixin",
-    "EldrinOrreryQuickMoveSpecMixin"
+    "EldrinOrreryQuickMoveSpecMixin",
+    "GrandCircleFabricationWisdomInsertGuardMixin",
+    "GrandCentrifugeBottlesOutputGuardMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
