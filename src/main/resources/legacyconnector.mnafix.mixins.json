@@ -254,7 +254,12 @@
     "GrandCircleFabricationWisdomInsertGuardMixin",
     "GrandCentrifugeBottlesOutputGuardMixin",
     "CastingResourceReadNbtOrderMixin",
-    "PrimeAggregatorPartialDeliveriesMixin"
+    "PrimeAggregatorPartialDeliveriesMixin",
+    "PrimeAggregatorPackDataMixin",
+    "PrimeAggregatorLootSuppressMixin",
+    "BreakDischargeOnRemoveMixin",
+    "MateriaManifestBlockEntityAccessor",
+    "ColoringCauldronBlockEntityAccessor"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
