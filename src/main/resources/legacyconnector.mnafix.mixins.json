@@ -261,7 +261,8 @@
     "MateriaManifestBlockEntityAccessor",
     "ColoringCauldronBlockEntityAccessor",
     "ItemSpellChanneledStopMixin",
-    "LivingEntityChanneledStopMixin"
+    "LivingEntityChanneledStopMixin",
+    "RequiredConstructPartPredicateGuardMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
