@@ -1,7 +1,7 @@
 package dev.mnafix.mixin;
 
 import com.aranaira.magichem.block.entity.MateriaManifestBlockEntity;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.gen.Accessor;

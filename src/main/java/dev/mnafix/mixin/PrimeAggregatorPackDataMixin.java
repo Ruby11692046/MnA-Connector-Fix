@@ -12,7 +12,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.ItemStackHandler;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -95,7 +95,7 @@ public abstract class PrimeAggregatorPackDataMixin {
         if (level != null && pos != null) {
             ItemStack stack = new ItemStack((ItemLike) BlockRegistry.PRIME_AGGREGATOR.get());
             stack.set(DataComponents.CUSTOM_DATA,
-                    CustomData.of(BreakDischargeGate.buildPackTag(this.itemHandler.serializeNBT())));
+                    CustomData.of(BreakDischargeGate.buildPackTag(this.itemHandler.serializeNBT(level.registryAccess()))));
             Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
         }
         ci.cancel();
@@ -103,9 +103,12 @@ public abstract class PrimeAggregatorPackDataMixin {
 
     @Inject(method = "unpackDataFromNBT(Lnet/minecraft/nbt/CompoundTag;)V", at = @At("HEAD"), cancellable = true, remap = false)
     private void mnafix$unpackDataFromNBT(CompoundTag pNBT, CallbackInfo ci) {
-        if (BreakDischargeGate.shouldRestoreInventory(pNBT, PrimeAggregatorBlockEntity.SLOT_COUNT)) {
-            this.itemHandler.deserializeNBT(pNBT.getCompound(BreakDischargeGate.KEY_INVENTORY));
-            PrimeAggregatorBlockEntity self = (PrimeAggregatorBlockEntity) (Object) this;
+        PrimeAggregatorBlockEntity self = (PrimeAggregatorBlockEntity) (Object) this;
+        Level level = self.getLevel();
+        if (level != null
+                && BreakDischargeGate.shouldRestoreInventory(pNBT, PrimeAggregatorBlockEntity.SLOT_COUNT)) {
+            this.itemHandler.deserializeNBT(level.registryAccess(),
+                    pNBT.getCompound(BreakDischargeGate.KEY_INVENTORY));
             ItemStack holder = this.itemHandler.getStackInSlot(PrimeAggregatorBlockEntity.SLOT_PROGRESS_HOLDER);
             CustomData data = holder.get(DataComponents.CUSTOM_DATA);
             if (data != null) {
