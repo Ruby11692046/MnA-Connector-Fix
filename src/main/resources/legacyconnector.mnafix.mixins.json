@@ -245,7 +245,8 @@
     "MagicLevelTriggerMissingFieldGuardMixin",
     "TierTriggerMissingFieldGuardMixin",
     "ConstructPlaceBlockConsumeMixin",
-    "ConstructEatItemConsumeMixin"
+    "ConstructEatItemConsumeMixin",
+    "InscriptionTableCraftingAttributeGuardMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
