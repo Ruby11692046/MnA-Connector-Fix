@@ -20,9 +20,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * For a channeled spell item in that situation, convert the
  * stop into a normal {@code releaseUsingItem} so the release
  * path (cooldown, mana-stunt cleanup, XP) runs exactly as for
- * a manual release. All other stops (manual release's inner
- * stop, silence/mana-out stops while still holding the spell,
- * non-spell items, client side) pass through untouched.
+ * a manual release. Stops while still holding the spell
+ * (silence/mana-out, manual release's inner stop) pass through
+ * without cooldown as before, but still forget the recorded
+ * channeling dimension: otherwise a later cast started in a
+ * different dimension would be released on its first tick as
+ * a spurious dimension change. Non-spell items and the client
+ * side pass through untouched.
  *
  * <p>Register in the common {@code mixins} list of
  * {@code legacyconnector.mnafix.mixins.json}.
@@ -46,6 +50,7 @@ public abstract class LivingEntityChanneledStopMixin {
         }
         ItemStack held = player.getItemInHand(player.getUsedItemHand());
         if (ItemStack.isSameItemSameComponents(useItem, held)) {
+            ChanneledCastStop.forget(player);
             return;
         }
         if (ChanneledCastStop.releaseOnce(player)) {
