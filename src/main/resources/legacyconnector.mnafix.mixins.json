@@ -263,7 +263,8 @@
     "ItemSpellChanneledStopMixin",
     "LivingEntityChanneledStopMixin",
     "RequiredConstructPartPredicateGuardMixin",
-    "ManaReservoirProjectorSetChangedMixin"
+    "ManaReservoirProjectorSetChangedMixin",
+    "RunescribingTableQuickMoveMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
