@@ -271,7 +271,8 @@
     "EldrinAltarDropInventoryMixin",
     "SpellBookSlotGuardMixin",
     "RitualCancelReagentReturnMixin",
-    "EldrinCapacitorSetChangedMixin"
+    "EldrinCapacitorSetChangedMixin",
+    "SpellAdjustmentsGuardMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
