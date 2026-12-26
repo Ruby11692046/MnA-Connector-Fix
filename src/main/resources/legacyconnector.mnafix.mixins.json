@@ -270,7 +270,8 @@
     "RuneForgeCookingRecipeMixin",
     "EldrinAltarDropInventoryMixin",
     "SpellBookSlotGuardMixin",
-    "RitualCancelReagentReturnMixin"
+    "RitualCancelReagentReturnMixin",
+    "EldrinCapacitorSetChangedMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
