@@ -2,7 +2,7 @@ package dev.mnafix.mixin;
 
 import com.mna.entities.constructs.ai.ConstructEatItem;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.AbstractGolem;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,17 +24,20 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * shrinks the current hand stack by one instead (clearing the
  * hand only when the last item is eaten). The other hand is
  * never touched. Mojmap names, remap = false (LegacyConnector).
+ * The redirect target owner must be AbstractGolem, matching the
+ * original invokevirtual owner (asEntity() returns AbstractGolem);
+ * naming LivingEntity finds 0 targets and fails injection.
  */
 @Mixin(value = ConstructEatItem.class, remap = false)
 public abstract class ConstructEatItemConsumeMixin {
 
     @Redirect(method = "tick()V",
             at = @At(value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/LivingEntity;setItemInHand("
+                    target = "Lnet/minecraft/world/entity/animal/AbstractGolem;setItemInHand("
                             + "Lnet/minecraft/world/InteractionHand;"
                             + "Lnet/minecraft/world/item/ItemStack;)V"),
             remap = false)
-    private void mnafix$eatOne(LivingEntity entity, InteractionHand hand,
+    private void mnafix$eatOne(AbstractGolem entity, InteractionHand hand,
                                ItemStack stack) {
         if (stack != null && !stack.isEmpty()) {
             // Not the original clear-the-hand call; pass through.
