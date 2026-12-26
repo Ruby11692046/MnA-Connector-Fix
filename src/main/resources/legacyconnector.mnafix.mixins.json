@@ -246,7 +246,11 @@
     "TierTriggerMissingFieldGuardMixin",
     "ConstructPlaceBlockConsumeMixin",
     "ConstructEatItemConsumeMixin",
-    "InscriptionTableCraftingAttributeGuardMixin"
+    "InscriptionTableCraftingAttributeGuardMixin",
+    "CentrifugeQuickMoveSpecMixin",
+    "FuseryQuickMoveSpecMixin",
+    "GrandFuseryQuickMoveSpecMixin",
+    "EldrinOrreryQuickMoveSpecMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
