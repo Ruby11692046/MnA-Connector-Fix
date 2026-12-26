@@ -264,7 +264,8 @@
     "LivingEntityChanneledStopMixin",
     "RequiredConstructPartPredicateGuardMixin",
     "ManaReservoirProjectorSetChangedMixin",
-    "RunescribingTableQuickMoveMixin"
+    "RunescribingTableQuickMoveMixin",
+    "ManaweavingAltarSidedHandlerMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
