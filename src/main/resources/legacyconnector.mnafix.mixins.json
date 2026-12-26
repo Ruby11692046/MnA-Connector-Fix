@@ -246,7 +246,9 @@
     "TierTriggerMissingFieldGuardMixin",
     "ConstructPlaceBlockConsumeMixin",
     "ConstructEatItemConsumeMixin",
-    "InscriptionTableCraftingAttributeGuardMixin"
+    "InscriptionTableCraftingAttributeGuardMixin",
+    "ItemSpellChanneledStopMixin",
+    "LivingEntityChanneledStopMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
