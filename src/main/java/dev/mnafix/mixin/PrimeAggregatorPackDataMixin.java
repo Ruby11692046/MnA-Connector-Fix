@@ -17,6 +17,7 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.gen.Invoker;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -45,9 +46,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * {@code {"inventory": itemHandler.serializeNBT()}} is dropped with
  * {@code Containers.dropItemStack}. Unpack restores it only when the
  * recorded {@code Size == SLOT_COUNT (7)}, the Nexus guard. The
- * progress-holder tag travels inside the serialized inventory
- * (packCraftDataToTag writes recipe / stage / deliveries onto the
- * holder stack itself), so the whole inventory is enough.
+ * holder tag is stamped onto the holder stack at pack time (see
+ * below); without that stamp the serialized inventory carries no
+ * craft tag, because the original never writes one onto the
+ * in-progress holder during tick / save.
  *
  * <p>Placement path (verified in source):
  * {@code TooltipLoreBlockItem.place()} calls
@@ -87,12 +89,41 @@ public abstract class PrimeAggregatorPackDataMixin {
     @Final
     private ItemStackHandler itemHandler;
 
+    /**
+     * Original private {@code packCraftDataToTag()} (magichem-0.5.2
+     * {@code PrimeAggregatorBlockEntity.java:197-226}). Exposed via
+     * {@code @Invoker} with {@code remap = false} so the mod-defined
+     * name is used literally. Holder stamping at pack time (lead1
+     * judgement 2026-12-27, option (a)): the original writes no tag
+     * onto the in-progress holder during tick / save -- a tag appears
+     * only via the extractItem bypass (:132) and clearRecipe()
+     * (:337-339) -- so without stamping, the unpack-side feed below
+     * never fires and currentRecipe stays null (E2, 3 of 3). The tag
+     * carries recipeId / animStage / deliveries / preservedInput
+     * only; {@code progress} is not written and unpack resets it to
+     * 0, per the original design. Unpack is unchanged.
+     */
+    @Invoker(value = "packCraftDataToTag", remap = false)
+    protected abstract CompoundTag mnafix$packCraftDataToTag();
+
     @Inject(method = "packDataToBlockItem()V", at = @At("HEAD"), cancellable = true, remap = false)
     private void mnafix$packDataToBlockItem(CallbackInfo ci) {
         BlockEntity self = (BlockEntity) (Object) this;
         Level level = self.getLevel();
         BlockPos pos = self.getBlockPos();
         if (level != null && pos != null) {
+            // Stamp the craft tag onto the live holder before
+            // serializing (same live-stamp pattern as the original
+            // clearRecipe()); the block entity is being removed, so
+            // the stamp does not outlive the break. No stamp when the
+            // holder is empty or the craft tag is empty.
+            ItemStack holder = this.itemHandler.getStackInSlot(PrimeAggregatorBlockEntity.SLOT_PROGRESS_HOLDER);
+            if (!holder.isEmpty()) {
+                CompoundTag craft = this.mnafix$packCraftDataToTag();
+                if (!craft.isEmpty()) {
+                    holder.set(DataComponents.CUSTOM_DATA, CustomData.of(craft));
+                }
+            }
             ItemStack stack = new ItemStack((ItemLike) BlockRegistry.PRIME_AGGREGATOR.get());
             stack.set(DataComponents.CUSTOM_DATA,
                     CustomData.of(BreakDischargeGate.buildPackTag(this.itemHandler.serializeNBT(level.registryAccess()))));
