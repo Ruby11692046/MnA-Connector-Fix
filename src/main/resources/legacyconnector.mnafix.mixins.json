@@ -276,7 +276,11 @@
     "UpdateCodexUnlocksGuardMixin",
     "SendCodexEntryReadGuardMixin",
     "CodexUnlocksLoadGuardMixin",
-    "RoteSpellsSyncGuardMixin"
+    "RoteSpellsSyncGuardMixin",
+    "MagichemEnderShlorpFallbackMixin",
+    "MagichemDistillationOverflowDropMixin",
+    "MagichemFabricationOverflowDropMixin",
+    "MagichemFixationOverflowDropMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
