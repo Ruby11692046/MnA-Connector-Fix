@@ -282,6 +282,7 @@
     "MagichemFabricationOverflowDropMixin",
     "MagichemFixationOverflowDropMixin",
     "PlayerBounceGuardMixin",
+    "MagichemCentrifugeRecipeTransferMixin",
     "MagichemPrimeAggregatorReturnMixin"
   ],
   "package": "dev.mnafix.mixin",
