@@ -282,6 +282,7 @@
     "MagichemFabricationOverflowDropMixin",
     "MagichemFixationOverflowDropMixin",
     "PlayerBounceGuardMixin",
+    "MagichemNexusClearGuardMixin",
     "MagichemColoringCauldronVoidMixin",
     "MagichemActuatorWaterSteamMixin",
     "MagichemCentrifugeRecipeTransferMixin",
