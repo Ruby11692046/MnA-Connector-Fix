@@ -280,7 +280,8 @@
     "MagichemEnderShlorpFallbackMixin",
     "MagichemDistillationOverflowDropMixin",
     "MagichemFabricationOverflowDropMixin",
-    "MagichemFixationOverflowDropMixin"
+    "MagichemFixationOverflowDropMixin",
+    "PlayerBounceGuardMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
