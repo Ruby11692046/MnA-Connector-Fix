@@ -19,7 +19,6 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
@@ -32,14 +31,33 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  * {@code insertionQuery > 0} and then fill the full 1000 mB and hand
  * back an empty bucket, so a tank with less than 1000 mB free eats
  * the rest of the bucket. Same fix as {@code BucketFillGateMixin}:
- * gate the two bucket-branch stores of {@code insertionQuery} to
- * all-or-nothing. There is no milk branch here (milk falls into the
- * generic branch, which drains only what fits and is correct), so
- * only ordinals 0 (water) and 1 (lava) are gated; the generic store
- * (ordinal 2) and the extraction re-assignment (ordinal 3) are
- * untouched. Verified against magichem-0.5.2.jar bytecode: the
- * slot-17 stores are water (406), lava (499), generic (570),
- * extraction (713), item-insert (868), in that order.
+ * gate the two bucket-branch SIMULATE fills to all-or-nothing. There
+ * is no milk branch here (milk falls into the generic branch, which
+ * drains only what fits and is correct), so only the water and lava
+ * SIMULATEs are gated; the generic SIMULATE and every EXECUTE are
+ * untouched.
+ *
+ * <p>B4 injection method (revised 2026-12-27, same reason as
+ * {@code BucketFillGateMixin}): the previous version used
+ * {@code @ModifyVariable(method = USE, at = @At("STORE"), index = 17,
+ * ordinal = 0/1)}, which cannot work -- in Mixin 0.16.4+mixin.0.8.7
+ * the {@code ordinal} of {@code @ModifyVariable} selects the N-th
+ * live local <em>of the handler's type</em> at the store point, not
+ * the N-th store of the indexed slot (and {@code index} is ignored
+ * once {@code ordinal} is set). The {@code insertionQuery}
+ * declarations share slot 17 in disjoint scopes, so at every store
+ * the only live {@code int} local is {@code insertionQuery} itself
+ * (per-type ordinal 0 at all stores); {@code ordinal = 1} can never
+ * match (this is what failed the 0.15.0 candidate boot at
+ * {@code mnafix$gateLavaBucketFill} with "Scanned 0 target(s)").
+ * This version uses {@code @Redirect} on the
+ * {@code IFluidHandler.fill} SIMULATE calls instead. Verified
+ * against the LC-converted bytecode, the six {@code fill} calls in
+ * {@code use} are, in order, SIMULATE water (0), EXECUTE water (1),
+ * SIMULATE lava (2), EXECUTE lava (3), SIMULATE generic (4),
+ * EXECUTE generic (5). Only ordinals 0 and 2 are redirected; each
+ * redirect re-runs the SIMULATE (side-effect free) and gates its
+ * result (see {@link RightClickFixes#gateBucketSimulate}).
  *
  * <p>B5 -- original (same method, MAIN_TANK generic-container
  * extraction): the code drains the tank by the container's full
@@ -68,17 +86,19 @@ public abstract class AcidBasinRouterFluidMixin {
 
     private static final String USE =
             "use(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;";
+    private static final String FILL =
+            "Lnet/neoforged/neoforge/fluids/capability/IFluidHandler;fill(Lnet/neoforged/neoforge/fluids/FluidStack;Lnet/neoforged/neoforge/fluids/capability/IFluidHandler$FluidAction;)I";
     private static final String DRAIN_FROM_TANK =
             "Lcom/aranaira/magichem/block/entity/AcidBasinBlockEntity;drainFromTank(IILnet/neoforged/neoforge/fluids/capability/IFluidHandler$FluidAction;)Lnet/neoforged/neoforge/fluids/FluidStack;";
 
-    @ModifyVariable(method = USE, at = @At("STORE"), index = 17, ordinal = 0, remap = false)
-    private int mnafix$gateWaterBucketFill(int insertionQuery) {
-        return RightClickFixes.gateBucketSimulate(insertionQuery, 1000);
+    @Redirect(method = USE, at = @At(value = "INVOKE", target = FILL, ordinal = 0), remap = false)
+    private int mnafix$gateWaterBucketFill(IFluidHandler handler, FluidStack stack, IFluidHandler.FluidAction action) {
+        return RightClickFixes.gateBucketSimulate(handler.fill(stack, action), 1000);
     }
 
-    @ModifyVariable(method = USE, at = @At("STORE"), index = 17, ordinal = 1, remap = false)
-    private int mnafix$gateLavaBucketFill(int insertionQuery) {
-        return RightClickFixes.gateBucketSimulate(insertionQuery, 1000);
+    @Redirect(method = USE, at = @At(value = "INVOKE", target = FILL, ordinal = 2), remap = false)
+    private int mnafix$gateLavaBucketFill(IFluidHandler handler, FluidStack stack, IFluidHandler.FluidAction action) {
+        return RightClickFixes.gateBucketSimulate(handler.fill(stack, action), 1000);
     }
 
     @Redirect(method = USE,
