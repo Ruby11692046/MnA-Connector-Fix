@@ -1,7 +1,6 @@
 package dev.mnafix.mixin;
 import com.aranaira.magichem.block.entity.ext.AbstractFabricationBlockEntity;
 import com.aranaira.magichem.recipe.DistillationFabricationRecipe;
-import com.aranaira.magichem.recipe.FluidDistillationFabricationRecipe;
 import dev.mnafix.MagichemOverflowDrop;
 import java.util.function.Function;
 import net.minecraft.world.SimpleContainer;
@@ -19,13 +18,6 @@ public abstract class MagichemFabricationOverflowDropMixin {
         remap = false)
     private static ItemStack mnafix$craftItemOverflow(SimpleContainer c, ItemStack s,
             AbstractFabricationBlockEntity be, DistillationFabricationRecipe r, Function f) {
-        return MagichemOverflowDrop.addOrDrop(c, s, be);
-    }
-    @Redirect(method = "craftFluid", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/world/SimpleContainer;addItem(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;"),
-        remap = false)
-    private static ItemStack mnafix$craftFluidOverflow(SimpleContainer c, ItemStack s,
-            AbstractFabricationBlockEntity be, FluidDistillationFabricationRecipe r, Function f) {
         return MagichemOverflowDrop.addOrDrop(c, s, be);
     }
 }
