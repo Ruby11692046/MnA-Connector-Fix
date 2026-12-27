@@ -295,7 +295,8 @@
     "BucketFillGateMixin",
     "GrandDistilleryBucketFillGateMixin",
     "AcidBasinRouterFluidMixin",
-    "RouterBlockUseMasterGuardMixin"
+    "RouterBlockUseMasterGuardMixin",
+    "PylonDropInventoryMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
