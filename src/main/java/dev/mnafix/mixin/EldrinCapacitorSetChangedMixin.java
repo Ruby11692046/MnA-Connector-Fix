@@ -46,12 +46,64 @@ import java.util.HashMap;
  * {@code setCharge} / {@code ambientCharge}), remap = false, following
  * the ManaReservoirProjectorSetChangedMixin. Register in the common
  * {@code mixins} list of {@code legacyconnector.mnafix.mixins.json}.
+ *
+ * <p>Permission flags (card {@code 0my4u9yxg5t0t1e66006f3d423p2u},
+ * guest3 E1 javap on MnA 3.1.11): {@code setPublic} /
+ * {@code setTeamShare} / {@code setFactionShare} only putfield
+ * {@code isPublic} / {@code shareWithTeam} / {@code shareWithFaction},
+ * which {@code saveAdditional} writes and {@code load} reads back
+ * symmetrically, again with no {@code setChanged()} anywhere in the
+ * class. A flag change after autosave therefore rolls back on chunk
+ * unload / crash. Same HEAD / RETURN snapshot comparison: snapshot
+ * the three flags at HEAD of each setter and call
+ * {@code setChanged()} at RETURN only when one actually changed, so
+ * re-setting the same value does not dirty the chunk.
  */
 @Mixin(value = EldrinCapacitorTile.class, remap = false)
 public abstract class EldrinCapacitorSetChangedMixin {
 
     @Shadow
     protected HashMap<Affinity, Float> power;
+
+    @Shadow
+    protected boolean isPublic;
+
+    @Shadow
+    protected boolean shareWithTeam;
+
+    @Shadow
+    protected boolean shareWithFaction;
+
+    @Unique
+    private boolean mnafix$publicBefore;
+
+    @Unique
+    private boolean mnafix$teamShareBefore;
+
+    @Unique
+    private boolean mnafix$factionShareBefore;
+
+    @Unique
+    private boolean mnafix$flagsSeen;
+
+    @Unique
+    private void mnafix$snapshotFlags() {
+        this.mnafix$publicBefore = this.isPublic;
+        this.mnafix$teamShareBefore = this.shareWithTeam;
+        this.mnafix$factionShareBefore = this.shareWithFaction;
+        this.mnafix$flagsSeen = true;
+    }
+
+    @Unique
+    private void mnafix$markChangedIfFlagsChanged() {
+        if (this.mnafix$flagsSeen
+                && (this.mnafix$publicBefore != this.isPublic
+                || this.mnafix$teamShareBefore != this.shareWithTeam
+                || this.mnafix$factionShareBefore != this.shareWithFaction)) {
+            mnafix$snapshotFlags();
+            ((BlockEntity) (Object) this).setChanged();
+        }
+    }
 
     @Unique
     private HashMap<Affinity, Float> mnafix$powerBefore;
@@ -112,5 +164,35 @@ public abstract class EldrinCapacitorSetChangedMixin {
     @Inject(method = "consume(Lcom/mna/api/affinity/Affinity;F)F", at = @At("RETURN"), remap = false)
     private void mnafix$markChangedConsume(Affinity affinity, float amount, CallbackInfoReturnable<Float> cir) {
         mnafix$markChangedIfPowerChanged();
+    }
+
+    @Inject(method = "setPublic(Z)V", at = @At("HEAD"), remap = false)
+    private void mnafix$snapshotSetPublic(boolean value, CallbackInfo ci) {
+        mnafix$snapshotFlags();
+    }
+
+    @Inject(method = "setPublic(Z)V", at = @At("RETURN"), remap = false)
+    private void mnafix$markChangedSetPublic(boolean value, CallbackInfo ci) {
+        mnafix$markChangedIfFlagsChanged();
+    }
+
+    @Inject(method = "setTeamShare(Z)V", at = @At("HEAD"), remap = false)
+    private void mnafix$snapshotSetTeamShare(boolean value, CallbackInfo ci) {
+        mnafix$snapshotFlags();
+    }
+
+    @Inject(method = "setTeamShare(Z)V", at = @At("RETURN"), remap = false)
+    private void mnafix$markChangedSetTeamShare(boolean value, CallbackInfo ci) {
+        mnafix$markChangedIfFlagsChanged();
+    }
+
+    @Inject(method = "setFactionShare(Z)V", at = @At("HEAD"), remap = false)
+    private void mnafix$snapshotSetFactionShare(boolean value, CallbackInfo ci) {
+        mnafix$snapshotFlags();
+    }
+
+    @Inject(method = "setFactionShare(Z)V", at = @At("RETURN"), remap = false)
+    private void mnafix$markChangedSetFactionShare(boolean value, CallbackInfo ci) {
+        mnafix$markChangedIfFlagsChanged();
     }
 }
