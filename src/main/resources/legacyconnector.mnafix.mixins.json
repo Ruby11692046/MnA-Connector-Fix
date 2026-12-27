@@ -275,7 +275,8 @@
     "SpellAdjustmentsGuardMixin",
     "UpdateCodexUnlocksGuardMixin",
     "SendCodexEntryReadGuardMixin",
-    "CodexUnlocksLoadGuardMixin"
+    "CodexUnlocksLoadGuardMixin",
+    "RoteSpellsSyncGuardMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
