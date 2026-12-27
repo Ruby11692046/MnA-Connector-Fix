@@ -287,7 +287,8 @@
     "MagichemColoringCauldronVoidMixin",
     "MagichemActuatorWaterSteamMixin",
     "MagichemCentrifugeRecipeTransferMixin",
-    "MagichemPrimeAggregatorReturnMixin"
+    "MagichemPrimeAggregatorReturnMixin",
+    "ConstructBannerConservationMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
