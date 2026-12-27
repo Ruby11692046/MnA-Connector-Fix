@@ -288,7 +288,14 @@
     "MagichemActuatorWaterSteamMixin",
     "MagichemCentrifugeRecipeTransferMixin",
     "MagichemPrimeAggregatorReturnMixin",
-    "ConstructBannerConservationMixin"
+    "ConstructBannerConservationMixin",
+    "MateriaJarVesselQuadMixin",
+    "MateriaVesselQuadContainerMixin",
+    "MateriaStorageSlotGuardMixin",
+    "BucketFillGateMixin",
+    "GrandDistilleryBucketFillGateMixin",
+    "AcidBasinRouterFluidMixin",
+    "RouterBlockUseMasterGuardMixin"
   ],
   "package": "dev.mnafix.mixin",
   "required": true
