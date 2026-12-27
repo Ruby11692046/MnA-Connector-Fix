@@ -3,6 +3,7 @@ package dev.mnafix.mixin;
 import com.aranaira.magichem.block.EldrinOrreryRouterBlock;
 import com.aranaira.magichem.block.entity.routers.EldrinOrreryRouterBlockEntity;
 import com.aranaira.magichem.block.entity.EldrinOrreryBlockEntity;
+import dev.mnafix.RouterMasterRefresh;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -41,6 +42,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * the 0.5.2 class file, remap = false. Register in the common
  * {@code mixins} list of {@code legacyconnector.mnafix.mixins.json}
  * (the guard already is; the accessor must be added, see README).
+ *
+ * <p>Guard condition (changed 2026-12-27, card 0my5drq6i, B6 click1):
+ * the cached {@code master} may be a stale non-null reference after the
+ * master was destroyed -- the StaleRefresh mixin only clears it inside
+ * {@code getMaster()}, which runs after this guard. The old
+ * {@code cachedMaster == null} test therefore let the call through, and
+ * the original body threw NPE at {@code master.getBlockState()}. The
+ * orphan test is now stale-aware (see {@code mnafix$isOrphan}). This
+ * router is Family A: {@code getMaster()} returns null without
+ * removing the router, so the guard only cancels (PASS) and leaves the
+ * block in place, unlike the Family B guards which replicate the
+ * self-delete.
  */
 @Mixin(value = EldrinOrreryRouterBlock.class, remap = false)
 public abstract class EldrinOrreryRouterUseNullGuardMixin {
@@ -48,12 +61,27 @@ public abstract class EldrinOrreryRouterUseNullGuardMixin {
     @Inject(method = "use(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;", at = @At("HEAD"), cancellable = true, remap = false)
     private void mnafix$guardOrphanUse(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit, CallbackInfoReturnable<InteractionResult> cir) {
         if (pLevel.getBlockEntity(pPos) instanceof EldrinOrreryRouterBlockEntity router
-                && ((EldrinOrreryRouterMasterAccessor) router).mnafix$getCachedMaster() == null
-                && !(router.getMasterPos() != null
-                        && pLevel.getBlockEntity(router.getMasterPos()) instanceof EldrinOrreryBlockEntity)) {
+                && mnafix$isOrphan(pLevel, router)) {
             cir.setReturnValue(InteractionResult.PASS);
             cir.cancel();
         }
+    }
+
+    /**
+     * Stale-aware orphan test: a null cache, or a cached master that
+     * {@link RouterMasterRefresh#isStale} reports as removed/replaced,
+     * counts as unusable. A live master at {@code masterPos} (the
+     * re-discovery case {@code getMaster()} would have resolved) still
+     * lets the original body run.
+     */
+    private static boolean mnafix$isOrphan(Level level, EldrinOrreryRouterBlockEntity router) {
+        EldrinOrreryBlockEntity cached =
+                ((EldrinOrreryRouterMasterAccessor) router).mnafix$getCachedMaster();
+        boolean cacheUnusable = cached == null
+                || RouterMasterRefresh.isStale(level, router.getMasterPos(), cached);
+        return cacheUnusable
+                && !(router.getMasterPos() != null
+                        && level.getBlockEntity(router.getMasterPos()) instanceof EldrinOrreryBlockEntity);
     }
 
 }

@@ -9,6 +9,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
@@ -42,6 +43,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * the 0.5.2 class file, remap = false. Register in the common
  * {@code mixins} list of {@code legacyconnector.mnafix.mixins.json}
  * (the guard already is; the accessor must be added, see README).
+ *
+ * <p>Self-delete (changed 2026-12-27, card 0my5drq6i, B6 click1): this
+ * router is Family B -- {@code getMaster()} removes the router itself
+ * (setBlock AIR) when the master cannot be resolved. The stale-aware
+ * guard already prevented the NPE, but by cancelling before
+ * {@code getMaster()} ran it also prevented the self-delete, so the
+ * orphan router stayed in place (B6 click1 FAIL: expected AIR). For a
+ * confirmed orphan the guard now replicates the self-delete (setBlock
+ * AIR, flags 3), but only when {@code masterPos} is set and its chunk
+ * is loaded, so a never-connected router or one whose master chunk is
+ * merely unloaded is left in place.
  */
 @Mixin(value = MateriaManifestRouterBlock.class, remap = false)
 public abstract class MateriaManifestRouterUseNullGuardMixin {
@@ -52,6 +64,10 @@ public abstract class MateriaManifestRouterUseNullGuardMixin {
                 && mnafix$cachedMasterUnusable(pLevel, router)
                 && !(router.getMasterPos() != null
                         && pLevel.getBlockEntity(router.getMasterPos()) instanceof MateriaManifestBlockEntity)) {
+            BlockPos masterPos = router.getMasterPos();
+            if (masterPos != null && pLevel.isLoaded(masterPos)) {
+                pLevel.setBlock(pPos, Blocks.AIR.defaultBlockState(), 3);
+            }
             cir.setReturnValue(InteractionResult.PASS);
             cir.cancel();
         }

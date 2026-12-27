@@ -3,11 +3,13 @@ package dev.mnafix.mixin;
 import com.aranaira.magichem.block.CircleFabricationRouterBlock;
 import com.aranaira.magichem.block.entity.routers.CircleFabricationRouterBlockEntity;
 import com.aranaira.magichem.block.entity.CircleFabricationBlockEntity;
+import dev.mnafix.RouterMasterRefresh;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import org.spongepowered.asm.mixin.Mixin;
@@ -41,6 +43,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * the 0.5.2 class file, remap = false. Register in the common
  * {@code mixins} list of {@code legacyconnector.mnafix.mixins.json}
  * (the guard already is; the accessor must be added, see README).
+ *
+ * <p>Guard condition (changed 2026-12-27, card 0my5drq6i, B6 click1):
+ * the cached {@code master} may be a stale non-null reference after the
+ * master was destroyed -- the StaleRefresh mixin only clears it inside
+ * {@code getMaster()}, which runs after this guard. The old
+ * {@code cachedMaster == null} test therefore let the call through, and
+ * the original body threw NPE at {@code master.getBlockState()} after
+ * {@code getMaster()} had already removed the router (Family B
+ * self-delete). The orphan test is now stale-aware (see
+ * {@code mnafix$isOrphan}), and for a confirmed orphan this guard
+ * replicates the self-delete {@code getMaster()} would have performed
+ * (setBlock AIR, flags 3), but only when {@code masterPos} is set and
+ * its chunk is loaded, so a never-connected router or one whose master
+ * chunk is merely unloaded is left in place.
  */
 @Mixin(value = CircleFabricationRouterBlock.class, remap = false)
 public abstract class CircleFabricationRouterUseNullGuardMixin {
@@ -48,12 +64,31 @@ public abstract class CircleFabricationRouterUseNullGuardMixin {
     @Inject(method = "use(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;", at = @At("HEAD"), cancellable = true, remap = false)
     private void mnafix$guardOrphanUse(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, InteractionHand pHand, BlockHitResult pHit, CallbackInfoReturnable<InteractionResult> cir) {
         if (pLevel.getBlockEntity(pPos) instanceof CircleFabricationRouterBlockEntity router
-                && ((CircleFabricationRouterMasterAccessor) router).mnafix$getCachedMaster() == null
-                && !(router.getMasterPos() != null
-                        && pLevel.getBlockEntity(router.getMasterPos()) instanceof CircleFabricationBlockEntity)) {
+                && mnafix$isOrphan(pLevel, router)) {
+            BlockPos masterPos = router.getMasterPos();
+            if (masterPos != null && pLevel.isLoaded(masterPos)) {
+                pLevel.setBlock(pPos, Blocks.AIR.defaultBlockState(), 3);
+            }
             cir.setReturnValue(InteractionResult.PASS);
             cir.cancel();
         }
+    }
+
+    /**
+     * Stale-aware orphan test: a null cache, or a cached master that
+     * {@link RouterMasterRefresh#isStale} reports as removed/replaced,
+     * counts as unusable. A live master at {@code masterPos} (the
+     * re-discovery case {@code getMaster()} would have resolved) still
+     * lets the original body run.
+     */
+    private static boolean mnafix$isOrphan(Level level, CircleFabricationRouterBlockEntity router) {
+        CircleFabricationBlockEntity cached =
+                ((CircleFabricationRouterMasterAccessor) router).mnafix$getCachedMaster();
+        boolean cacheUnusable = cached == null
+                || RouterMasterRefresh.isStale(level, router.getMasterPos(), cached);
+        return cacheUnusable
+                && !(router.getMasterPos() != null
+                        && level.getBlockEntity(router.getMasterPos()) instanceof CircleFabricationBlockEntity);
     }
 
 }
